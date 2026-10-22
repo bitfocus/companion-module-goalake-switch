@@ -52,11 +52,11 @@ The `$(this connection:port_order)` variable reports the active order (`normal` 
 | Refresh state now            | Retrieve state immediately instead of waiting for the next poll                                           |
 | Reboot switch (DANGER)       | See the warning below                                                                                     |
 
-PoE の ON/OFF・速度設定は、状態が不明な場合にスイッチの状態を取得してから実行します。
-取得に失敗した場合や対象ポートを確認できない場合は、設定を書き込みません。
-ポート順が Auto-detect の場合、シリアル番号が取得できなければ操作を中止します。
-その場合は実機の並び順を確認し、Normal または Reversed を明示的に設定してください。
-Toggle は従来どおり、現在の PoE 状態が不明な場合には実行しません。
+When the switch state is unknown, PoE and speed changes first retrieve the current state.
+No changes are sent if state retrieval fails or the target port cannot be verified.
+When port order is set to Auto-detect, operations are stopped if the serial number cannot be retrieved.
+In that case, check the physical port order and explicitly select Normal or Reversed.
+Toggle behavior is unchanged: it will not run when the current PoE state is unknown.
 
 ### Reboot warning
 
@@ -73,6 +73,9 @@ Factory reset, firmware upgrade, configuration restore, and serial-number reset 
 | PoE power state  | Changes the button color when the selected port is powered or not powered |
 | Link state       | Changes the button color when the selected port is linked or unlinked     |
 | Switch reachable | Reports whether this connection can communicate with the switch           |
+
+Switch reachable uses a green background by default. The switch status preset uses
+green while reachable and a black background while offline.
 
 ## Variables
 

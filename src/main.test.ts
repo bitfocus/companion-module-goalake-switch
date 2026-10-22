@@ -229,7 +229,7 @@ describe('port commands', () => {
 			})
 			await instance.init(config, false, { password: 'test' })
 			const command = instance.setPoe(1, false)
-			const rejected = assert.rejects(command, /接続が変更または削除/)
+			const rejected = assert.rejects(command, /Command cancelled because the connection was changed or removed/)
 			await commandReading.promise
 			if (stop === 'configUpdated') {
 				await instance.configUpdated({ ...config, host: '192.0.2.2' }, { password: 'test' })
@@ -255,7 +255,7 @@ describe('port commands', () => {
 		})
 		await instance.init(config, false, { password: 'test' })
 		const command = instance.setPortMode(3, PortConfigMode.Speed1GFull, PortConfigMode.Speed100MFull)
-		const rejected = assert.rejects(command, /接続が変更または削除/)
+		const rejected = assert.rejects(command, /Command cancelled because the connection was changed or removed/)
 		await writing.promise
 		await instance.configUpdated({ ...config, host: '192.0.2.2' }, { password: 'test' })
 		await instance.pollNow()
@@ -281,7 +281,7 @@ describe('port commands', () => {
 		})
 		await instance.init(config, false, { password: 'test' })
 		const oldCommand = instance.setPoe(1, false)
-		const rejected = assert.rejects(oldCommand, /接続が変更または削除/)
+		const rejected = assert.rejects(oldCommand, /Command cancelled because the connection was changed or removed/)
 		await instance.configUpdated({ ...config, host: '192.0.2.2' }, { password: 'test' })
 		await newLoginStarted.promise
 		oldLogin.resolve()
@@ -296,5 +296,29 @@ describe('port commands', () => {
 			writes.mock.calls.map((call) => call.arguments[0]),
 			[50],
 		)
+	})
+})
+
+describe('switch status presentation', () => {
+	it('uses matching green reachable styles distinct from the offline preset', (context) => {
+		const { instance } = createHarness(context)
+		const feedbacks = context.mock.method(instance, 'setFeedbackDefinitions')
+		const presets = context.mock.method(instance, 'setPresetDefinitions')
+		instance.updateFeedbacks()
+		instance.updatePresets()
+
+		const reachable = feedbacks.mock.calls[0]?.arguments[0].device_reachable
+		assert.ok(reachable)
+		assert.equal(reachable.defaultStyle.bgcolor, 0x00aa00)
+		assert.equal(reachable.defaultStyle.color, 0xffffff)
+
+		const preset = presets.mock.calls[0]?.arguments[1]['device_status']
+		assert.ok(preset?.type === 'simple')
+		assert.equal(preset.style.bgcolor, 0x000000)
+		const statusFeedback = preset.feedbacks.find((feedback) => feedback.feedbackId === 'device_reachable')
+		assert.ok(statusFeedback)
+		assert.equal(statusFeedback.style?.bgcolor, reachable.defaultStyle.bgcolor)
+		assert.equal(statusFeedback.style?.color, reachable.defaultStyle.color)
+		assert.notEqual(statusFeedback.style?.bgcolor, preset.style.bgcolor)
 	})
 })

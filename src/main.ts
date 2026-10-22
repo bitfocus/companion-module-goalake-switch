@@ -229,7 +229,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 
 	#assertCurrentClient(client: SwitchClient): void {
 		if (client !== this.#client || this.#destroyed) {
-			throw new CommandCancelledError('接続が変更または削除されたため、操作を中止しました')
+			throw new CommandCancelledError('Command cancelled because the connection was changed or removed')
 		}
 	}
 

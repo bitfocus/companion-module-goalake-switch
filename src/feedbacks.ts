@@ -98,7 +98,7 @@ export function UpdateFeedbacks(self: ModuleInstance): void {
 			name: 'Switch reachable',
 			type: 'boolean',
 			defaultStyle: {
-				bgcolor: 0xaa0000,
+				bgcolor: 0x00aa00,
 				color: 0xffffff,
 			},
 			options: [],

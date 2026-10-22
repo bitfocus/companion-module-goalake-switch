@@ -90,7 +90,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			show_topbar: false,
 		},
 		steps: [{ down: [{ actionId: 'refresh', options: {} }], up: [] }],
-		feedbacks: [{ feedbackId: 'device_reachable', options: {}, style: { bgcolor: 0x000000, color: 0xffffff } }],
+		feedbacks: [{ feedbackId: 'device_reachable', options: {}, style: { bgcolor: 0x00aa00, color: 0xffffff } }],
 	}
 
 	const structure: CompanionPresetSection<ModuleSchema>[] = [
