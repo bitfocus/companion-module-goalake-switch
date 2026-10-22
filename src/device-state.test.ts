@@ -91,13 +91,20 @@ describe('resolvePortConfigIndex', () => {
 			parseDetail({ link: [5], pw: [0, 0] }, 'normal'),
 			parseDetail({ link: Array<number>(33).fill(5) }, 'normal'),
 		]) {
-			assert.throws(() => resolvePortConfigIndex(state, 1, 'normal', false), PortConfigValidationError)
+			assert.throws(() => resolvePortConfigIndex(state, 1, 'normal', false), {
+				constructor: PortConfigValidationError,
+				message: 'Command aborted because the port layout could not be verified',
+			})
 		}
 	})
 
 	it('requires a serial for automatic order but permits explicit order', () => {
 		const detail = { link: [5, 5, 5], poec: [1, 1] }
-		assert.throws(() => resolvePortConfigIndex(parseDetail(detail, 'auto'), 1, 'auto', true), PortConfigValidationError)
+		assert.throws(() => resolvePortConfigIndex(parseDetail(detail, 'auto'), 1, 'auto', true), {
+			constructor: PortConfigValidationError,
+			message:
+				'Command aborted because the serial number required for automatic port order detection could not be retrieved',
+		})
 		assert.equal(resolvePortConfigIndex(parseDetail(detail, 'normal'), 1, 'normal', true), 0)
 		assert.equal(resolvePortConfigIndex(parseDetail(detail, 'reversed'), 1, 'reversed', true), 1)
 	})
@@ -105,9 +112,15 @@ describe('resolvePortConfigIndex', () => {
 	it('rejects invalid port numbers and PoE writes to the uplink', () => {
 		const state = parseDetail(detailFixture, 'auto')
 		for (const port of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 6]) {
-			assert.throws(() => resolvePortConfigIndex(state, port, 'auto', false), PortConfigValidationError)
+			assert.throws(() => resolvePortConfigIndex(state, port, 'auto', false), {
+				constructor: PortConfigValidationError,
+				message: `Port ${port} is not a valid target for this command`,
+			})
 		}
-		assert.throws(() => resolvePortConfigIndex(state, 5, 'auto', true), PortConfigValidationError)
+		assert.throws(() => resolvePortConfigIndex(state, 5, 'auto', true), {
+			constructor: PortConfigValidationError,
+			message: 'Port 5 is not a valid target for this command',
+		})
 		assert.equal(resolvePortConfigIndex(state, 5, 'auto', false), 4)
 	})
 })

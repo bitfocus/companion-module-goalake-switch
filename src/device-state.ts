@@ -97,13 +97,15 @@ export function resolvePortConfigIndex(state: DeviceState, port: number, order: 
 		state.poePortCount < 0 ||
 		state.poePortCount > state.portCount
 	) {
-		throw new PortConfigValidationError('ポート構成を確認できないため、操作を中止しました')
+		throw new PortConfigValidationError('Command aborted because the port layout could not be verified')
 	}
 	if (order === 'auto' && !state.serial?.trim()) {
-		throw new PortConfigValidationError('ポート順の自動判定に必要なシリアル番号を取得できないため、操作を中止しました')
+		throw new PortConfigValidationError(
+			'Command aborted because the serial number required for automatic port order detection could not be retrieved',
+		)
 	}
 	if (!Number.isInteger(port) || port < 1 || port > state.portCount || (poeOnly && port > state.poePortCount)) {
-		throw new PortConfigValidationError(`ポート ${port} はこの操作の対象にできません`)
+		throw new PortConfigValidationError(`Port ${port} is not a valid target for this command`)
 	}
 	return portToIndex(port, state.poePortCount, state.portCount, state.reversedOrder)
 }
